@@ -35,6 +35,12 @@ for f in "$BIN"/*.framework(N); do cp -R "$f" "$APP/Contents/Frameworks/"; done
 install_name_tool -add_rpath "@executable_path/../Frameworks" "$APP/Contents/MacOS/Galah" 2>/dev/null || true
 cp Resources/AppIcon.icns Resources/MenuBarIcon.png Resources/MenuBarIcon@2x.png "$APP/Contents/Resources/"
 cp -R web/dist "$APP/Contents/Resources/web"
+# Ship the licenses of bundled dependencies (Apache-2.0 requires it).
+mkdir -p "$APP/Contents/Resources/Licenses"
+cp LICENSE "$APP/Contents/Resources/Licenses/Galah-LICENSE.txt"
+FA=.build/checkouts/FluidAudio
+cp "$FA/LICENSE" "$APP/Contents/Resources/Licenses/FluidAudio-LICENSE.txt"
+[[ -d "$FA/ThirdPartyLicenses" ]] && cp -R "$FA/ThirdPartyLicenses" "$APP/Contents/Resources/Licenses/FluidAudio-ThirdParty"
 
 sed -e "s/__VERSION__/$VERSION/g" -e "s/__BUNDLE_ID__/$BUNDLE_ID/g" Resources/Info.plist > "$APP/Contents/Info.plist"
 
