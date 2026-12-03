@@ -1,0 +1,31 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  build:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: maxim-lobanov/setup-xcode@v1
+        with:
+          xcode-version: latest-stable
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - name: Show toolchain
+        run: swift --version
+      - name: Web UI
+        working-directory: web
+        run: npm ci && npm run build
+      - name: Swift build
+        run: swift build
+      - name: Swift tests
+        run: swift test
+      - name: Installer script
+        run: bash -n install.sh

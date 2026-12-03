@@ -1,0 +1,44 @@
+name: Release
+
+# Push a tag like v0.1.0 (matching the VERSION file) to build the app and publish a
+# GitHub release with Galah.zip + Galah.zip.sha256. install.sh downloads those.
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: maxim-lobanov/setup-xcode@v1
+        with:
+          xcode-version: latest-stable
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+
+      - name: Check tag matches VERSION
+        run: |
+          [[ "${GITHUB_REF_NAME#v}" == "$(cat VERSION)" ]] || {
+            echo "Tag $GITHUB_REF_NAME doesn't match VERSION $(cat VERSION)"; exit 1; }
+
+      - name: Test
+        run: swift test
+
+      - name: Build app and archive
+        run: scripts/build-app.sh --zip
+
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" \
+            build/Galah.zip build/Galah.zip.sha256 \
+            --title "Galah ${GITHUB_REF_NAME#v}" \
+            --generate-notes

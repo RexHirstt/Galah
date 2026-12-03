@@ -1,0 +1,21 @@
+# Swift
+.build/
+.swiftpm/
+*.xcodeproj/
+xcuserdata/
+DerivedData/
+
+# App output
+build/
+
+# Web
+web/node_modules/
+web/dist/
+
+# macOS
+.DS_Store
+
+# Local data (never commit recordings or history)
+*.db
+*.wav
+config.local.json
