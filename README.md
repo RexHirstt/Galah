@@ -6,6 +6,8 @@
 
 <p align="center"><b>Hold a key, speak, let go.</b><br>Your words are typed into whatever app you're using.</p>
 
+<p align="center"><a href="https://rexhirstt.github.io/Galah/">Website</a> · <a href="#install">Install</a> · <a href="https://github.com/RexHirstt/Galah/releases">Releases</a></p>
+
 Galah is a small macOS dictation app, named after the pink-and-grey Australian cockatoo. Speech is transcribed **on your Mac** by NVIDIA's
 Parakeet models running on the Apple Neural Engine through [FluidAudio](https://github.com/FluidInference/FluidAudio).
 No account, no cloud and no audio ever leaves the machine. The only network use is downloading a model from Hugging Face the first time you pick it.

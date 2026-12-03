@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Galah: on-device dictation for macOS</title>
+  <meta name="description" content="Hold a key, speak, let go. Galah is a free, open-source macOS dictation app that transcribes on your Mac with NVIDIA Parakeet models. No cloud, no account.">
+  <meta property="og:title" content="Galah: on-device dictation for macOS">
+  <meta property="og:description" content="Hold a key, speak, let go. Free, open source, and nothing leaves your Mac.">
+  <meta property="og:image" content="https://rexhirstt.github.io/Galah/icon.png">
+  <meta name="theme-color" content="#f07a9f">
+  <link rel="icon" href="icon.png">
+  <style>
+    :root {
+      --bg: #fbf7f8;
+      --surface: #ffffff;
+      --ink: #1b1b1d;
+      --ink-2: #4a4a50;
+      --muted: #7c7c84;
+      --line: rgba(0, 0, 0, 0.08);
+      --pink: #e9608c;
+      --pink-deep: #c93a6e;
+      --pink-soft: rgba(233, 96, 140, 0.1);
+      --code-bg: #1d1c20;
+      --code-ink: #f4eef0;
+      --shadow: 0 20px 50px -20px rgba(122, 26, 69, 0.35);
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #141315;
+        --surface: #1e1d20;
+        --ink: #efedf0;
+        --ink-2: #c4c1c8;
+        --muted: #8f8b95;
+        --line: rgba(255, 255, 255, 0.08);
+        --pink: #f27aa0;
+        --pink-deep: #f27aa0;
+        --pink-soft: rgba(242, 122, 160, 0.12);
+        --code-bg: #0e0d10;
+        --shadow: 0 20px 50px -20px rgba(0, 0, 0, 0.6);
+      }
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0; background: var(--bg); color: var(--ink);
+      font: 17px/1.6 -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", Helvetica, Arial, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: var(--pink-deep); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .wrap { max-width: 980px; margin: 0 auto; padding: 0 24px; }
+
+    /* Nav */
+    nav { display: flex; align-items: center; justify-content: space-between; padding: 20px 0; }
+    .logo { display: flex; align-items: center; gap: 10px; font-weight: 650; color: var(--ink); }
+    .logo img { width: 30px; height: 30px; }
+    nav .links { display: flex; gap: 22px; font-size: 15px; }
+    nav .links a { color: var(--ink-2); }
+
+    /* Hero */
+    body { background: radial-gradient(900px 560px at 50% 120px, rgba(242, 122, 160, 0.22), transparent 70%) no-repeat, var(--bg); }
+    .hero { text-align: center; padding: 70px 0 40px; }
+    .hero .icon { width: 128px; height: 128px; filter: drop-shadow(0 18px 30px rgba(194, 79, 122, 0.35)); }
+    h1 { font-size: clamp(40px, 7vw, 68px); line-height: 1.04; letter-spacing: -0.035em; margin: 22px 0 14px; }
+    h1 span { color: var(--pink); }
+    .lede { font-size: 20px; color: var(--ink-2); max-width: 620px; margin: 0 auto; }
+
+    /* Install */
+    .install { max-width: 840px; margin: 36px auto 10px; text-align: left; }
+    .cmd {
+      display: flex; align-items: center; gap: 12px; background: var(--code-bg); color: var(--code-ink);
+      border-radius: 14px; padding: 16px 16px 16px 20px; box-shadow: var(--shadow);
+      font: 13.5px/1.4 ui-monospace, "SF Mono", Menlo, monospace;
+    }
+    .cmd code { flex: 1; overflow-x: auto; white-space: nowrap; scrollbar-width: none; }
+    .cmd code::-webkit-scrollbar { display: none; }
+    .cmd .dollar { color: #f27aa0; user-select: none; margin-right: 8px; }
+    .copy {
+      flex: none; border: 0; border-radius: 9px; padding: 8px 14px; cursor: pointer;
+      background: var(--pink); color: #fff; font: 600 13px/1 -apple-system, sans-serif;
+      transition: transform 0.1s, background 0.2s;
+    }
+    .copy:active { transform: scale(0.96); }
+    .copy.done { background: #3a3a40; }
+    .req { font-size: 14px; color: var(--muted); text-align: center; margin-top: 14px; }
+
+    /* Demo pill */
+    .demo { display: flex; flex-direction: column; align-items: center; gap: 16px; margin: 64px 0 20px; }
+    .stage {
+      width: min(100%, 720px); height: 220px; border-radius: 18px; position: relative; overflow: hidden;
+      background: linear-gradient(160deg, #f7a3be, #e9608c 55%, #b24a73);
+      box-shadow: var(--shadow);
+    }
+    .stage .doc {
+      position: absolute; left: 50%; top: 28px; transform: translateX(-50%); width: 78%; height: 120px;
+      background: rgba(255, 255, 255, 0.92); border-radius: 12px; padding: 18px 22px;
+      font-size: 16px; color: #2b2a2e; text-align: left;
+    }
+    .typed { border-right: 2px solid var(--pink-deep); white-space: nowrap; overflow: hidden; display: inline-block; max-width: 100%;
+      animation: type 7s steps(46) infinite; width: 0; vertical-align: bottom; }
+    .pill {
+      position: absolute; left: 50%; bottom: 20px; transform: translateX(-50%);
+      width: 112px; height: 32px; border-radius: 16px; background: rgba(20, 20, 24, 0.82);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3), inset 0 0 0 1px rgba(255, 255, 255, 0.12);
+      display: flex; align-items: center; justify-content: center; gap: 3px;
+      animation: pill 7s infinite;
+    }
+    .pill i { display: block; width: 3px; border-radius: 2px; background: #fff; height: 6px; animation: bar 0.9s ease-in-out infinite; }
+    .pill i:nth-child(2) { animation-delay: -0.2s; } .pill i:nth-child(3) { animation-delay: -0.5s; }
+    .pill i:nth-child(4) { animation-delay: -0.1s; } .pill i:nth-child(5) { animation-delay: -0.7s; }
+    .pill i:nth-child(6) { animation-delay: -0.3s; } .pill i:nth-child(7) { animation-delay: -0.6s; }
+    .pill i:nth-child(8) { animation-delay: -0.4s; } .pill i:nth-child(9) { animation-delay: -0.8s; }
+    @keyframes bar { 0%, 100% { height: 5px; } 50% { height: 18px; } }
+    @keyframes pill { 0%, 4% { opacity: 0; } 8%, 40% { opacity: 1; } 46%, 100% { opacity: 0; } }
+    @keyframes type { 0%, 44% { width: 0; } 60%, 92% { width: 23ch; } 100% { width: 23ch; } }
+    .keys { display: flex; gap: 10px; align-items: center; color: var(--muted); font-size: 15px; }
+    kbd {
+      display: inline-block; min-width: 34px; padding: 4px 10px; border-radius: 7px; text-align: center;
+      background: var(--surface); border: 1px solid var(--line); box-shadow: 0 2px 0 var(--line);
+      font: 600 14px/1.4 -apple-system, sans-serif; color: var(--ink);
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .pill, .pill i, .typed { animation: none; }
+      .typed { width: 23ch; }
+    }
+
+    /* Sections */
+    section { padding: 56px 0; }
+    h2 { font-size: 32px; letter-spacing: -0.025em; margin: 0 0 8px; }
+    .sub { color: var(--muted); margin: 0 0 30px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 16px; }
+    .card { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 22px; }
+    .card h3 { margin: 0 0 6px; font-size: 17px; }
+    .card p { margin: 0; color: var(--ink-2); font-size: 15.5px; }
+    .card .em { font-size: 22px; display: block; margin-bottom: 8px; }
+
+    table { width: 100%; border-collapse: collapse; background: var(--surface); border: 1px solid var(--line); border-radius: 16px; overflow: hidden; font-size: 15.5px; }
+    th, td { text-align: left; padding: 14px 18px; border-bottom: 1px solid var(--line); vertical-align: top; }
+    th { font-size: 13px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); font-weight: 600; }
+    tr:last-child td { border-bottom: 0; }
+    td:first-child { font-weight: 600; white-space: nowrap; }
+    td .quote { color: var(--muted); font-style: italic; }
+
+    .steps { counter-reset: s; list-style: none; padding: 0; margin: 0; display: grid; gap: 12px; }
+    .steps li { counter-increment: s; position: relative; padding-left: 46px; color: var(--ink-2); }
+    .steps li::before {
+      content: counter(s); position: absolute; left: 0; top: 0; width: 30px; height: 30px; border-radius: 50%;
+      background: var(--pink-soft); color: var(--pink-deep); font-weight: 700; font-size: 14px;
+      display: grid; place-items: center;
+    }
+    pre.small { background: var(--code-bg); color: var(--code-ink); padding: 14px 18px; border-radius: 12px; overflow-x: auto; font: 14px/1.5 ui-monospace, Menlo, monospace; }
+
+    footer { border-top: 1px solid var(--line); padding: 30px 0 50px; color: var(--muted); font-size: 14px; }
+    footer .row { display: flex; flex-wrap: wrap; gap: 10px 24px; justify-content: space-between; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <nav>
+      <a class="logo" href="#"><img src="icon.png" alt="">Galah</a>
+      <div class="links">
+        <a href="#features">Features</a>
+        <a href="#privacy">Privacy</a>
+        <a href="https://github.com/RexHirstt/Galah">GitHub</a>
+      </div>
+    </nav>
+
+    <header class="hero">
+      <img class="icon" src="icon.png" alt="Galah icon: three white crest feathers on pink">
+      <h1>Hold a key, speak,<br><span>let go.</span></h1>
+      <p class="lede">Galah is a free, open-source dictation app for macOS. Your words are typed into whatever app you're using, and transcribed entirely on your Mac.</p>
+
+      <div class="install">
+        <div class="cmd">
+          <code id="cmd"><span class="dollar">$</span>curl -fsSL https://raw.githubusercontent.com/RexHirstt/Galah/main/install.sh | bash</code>
+          <button class="copy" id="copy" type="button">Copy</button>
+        </div>
+        <p class="req">Paste into Terminal · macOS 14 or later · Apple Silicon · <a href="https://github.com/RexHirstt/Galah/blob/main/install.sh">read the script</a></p>
+      </div>
+    </header>
+
+    <div class="demo" aria-hidden="true">
+      <div class="stage">
+        <div class="doc"><span class="typed">Running ten minutes late.</span></div>
+        <div class="pill"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      </div>
+      <div class="keys"><kbd>fn</kbd> hold, speak, release. Hands-free: double-tap <kbd>fn</kbd></div>
+    </div>
+
+    <section id="features">
+      <h2>Small, fast and private</h2>
+      <p class="sub">Everything you need for dictation, and nothing you don't.</p>
+      <div class="grid">
+        <div class="card"><span class="em">🎙️</span><h3>Push to talk</h3><p>Hold fn (or a key you choose), speak and release. The text is pasted where your cursor is, in any app.</p></div>
+        <div class="card"><span class="em">⚡️</span><h3>Fast</h3><p>NVIDIA Parakeet runs on the Apple Neural Engine. A few seconds of speech transcribes in well under a second.</p></div>
+        <div class="card"><span class="em">🔒</span><h3>On-device</h3><p>No account and no cloud. Audio never leaves your Mac. The only download is the speech model.</p></div>
+        <div class="card"><span class="em">🙌</span><h3>Hands-free</h3><p>Double-tap the key, or press Space while holding it, to keep listening. Press the key again to stop.</p></div>
+        <div class="card"><span class="em">🕘</span><h3>History</h3><p>Search, replay, copy or delete past dictations. Stored locally, and you can turn off audio saving.</p></div>
+        <div class="card"><span class="em">🤗</span><h3>Models from Hugging Face</h3><p>Choose multilingual, English-only, small or Japanese Parakeet models, or add any compatible Core ML export.</p></div>
+      </div>
+    </section>
+
+    <section id="privacy">
+      <h2>What the permissions are for</h2>
+      <p class="sub">macOS's wording sounds broad. Here's exactly what Galah does with each one.</p>
+      <table>
+        <thead><tr><th>Permission</th><th>macOS says</th><th>Galah uses it to</th></tr></thead>
+        <tbody>
+          <tr><td>Microphone</td><td class="quote">access the microphone</td><td>Record only while you hold the key or hands-free is on</td></tr>
+          <tr><td>Input Monitoring</td><td class="quote">receive keystrokes from any application</td><td>Notice the dictation key going down and up, plus Space while it's held. Nothing else is read or stored</td></tr>
+          <tr><td>Accessibility</td><td class="quote">control this computer</td><td>Send a single ⌘V to paste your text</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section id="install">
+      <h2>Getting started</h2>
+      <p class="sub">About a minute, plus the first model download (about 460 MB).</p>
+      <ol class="steps">
+        <li>Paste the install command above into Terminal. It downloads the latest release from GitHub, checks its checksum and puts Galah in Applications.</li>
+        <li>Allow Microphone, Input Monitoring and Accessibility when macOS asks.</li>
+        <li>If you'll use fn, set System Settings → Keyboard → "Press 🌐 key to" → Do Nothing.</li>
+        <li>Hold fn, speak, let go.</li>
+      </ol>
+      <p class="sub" style="margin-top:26px">To update, run the same command again. To uninstall (your history is kept):</p>
+      <pre class="small">curl -fsSL https://raw.githubusercontent.com/RexHirstt/Galah/main/install.sh | bash -s -- --uninstall</pre>
+    </section>
+
+    <footer>
+      <div class="row">
+        <span>Galah is MIT licensed. Speech recognition by <a href="https://huggingface.co/nvidia/parakeet-tdt-0.6b-v3">NVIDIA Parakeet</a> via <a href="https://github.com/FluidInference/FluidAudio">FluidAudio</a>.</span>
+        <span><a href="https://github.com/RexHirstt/Galah">GitHub</a> · <a href="https://github.com/RexHirstt/Galah/releases">Releases</a> · <a href="https://github.com/RexHirstt/Galah/issues">Issues</a></span>
+      </div>
+      <p>Not affiliated with NVIDIA or Apple.</p>
+    </footer>
+  </div>
+
+  <script>
+    const btn = document.getElementById("copy");
+    const text = "curl -fsSL https://raw.githubusercontent.com/RexHirstt/Galah/main/install.sh | bash";
+    btn.addEventListener("click", async () => {
+      try { await navigator.clipboard.writeText(text); } catch {
+        const r = document.createRange(); r.selectNodeContents(document.getElementById("cmd"));
+        const s = getSelection(); s.removeAllRanges(); s.addRange(r); document.execCommand("copy"); s.removeAllRanges();
+      }
+      btn.textContent = "Copied"; btn.classList.add("done");
+      setTimeout(() => { btn.textContent = "Copy"; btn.classList.remove("done"); }, 1600);
+    });
+  </script>
+</body>
+</html>
